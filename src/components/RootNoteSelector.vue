@@ -12,7 +12,7 @@ import { notes } from "../NotesAndScales";
 import { settings } from "../GlobalState";
 // root notes can only be up to C6
 // @ts-ignore
-const rootNotes = notes.filter((note, index) => index <= 48);
+const rootNotes = notes.filter((note, index) => index <= 47);
 
 const availableRootNotes = computed(() => {
   if (settings.gridType === "Guitar tab") {

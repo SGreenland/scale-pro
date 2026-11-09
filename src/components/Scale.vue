@@ -206,6 +206,7 @@ import PitchTrackingInfoModal from "./PitchTrackingInfoModal.vue";
 
 const props = defineProps<{
   dragNotesEnabled: boolean;
+  availableRootNotes: Note[];
 }>();
 
 const draggedNoteId = ref<string | null>(null);
@@ -742,11 +743,14 @@ function handleAutoActions() {
     scaleConfig.noteOrder = shuffle(scaleToDisplay.value);
   }
   if (currentSettings.value.autoIncrementPitch) {
-    scaleConfig.selectedNote =
-      notes[
+    const newNote =      notes[
         (notes.findIndex((n) => n.name === scaleConfig.selectedNote) + 1) %
           notes.length
       ].name;
+    if (props.availableRootNotes.map((note) => note.name).includes(newNote)) {
+      scaleConfig.selectedNote = newNote;
+    }
+
   }
 }
 

@@ -56,6 +56,7 @@ watch(() => tabsComponent.value.currentTab, () => {
     />
     <scale
       ref="scaleComponent"
+      :available-root-notes="scaleConfigComponent?.availableRootNotes ?? []"
       :drag-notes-enabled="scaleConfigComponent?.dragNotesEnabled || false"
       :workoutMode="tabsComponent.currentTab === 'workout'"
     />

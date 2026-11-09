@@ -18,7 +18,7 @@
           <quick-transpose
             class="max-sm:w-[160px]"
             v-show="!props.workoutMode"
-            :availableRootNotes="rootNoteSelector?.availableRootNotes"
+            :availableRootNotes="availableRootNotes"
           >
             <root-note-selector
               class="w-20 pe-0"
@@ -151,6 +151,8 @@ const rootNoteSelector = ref<InstanceType<typeof RootNoteSelector> | null>(
   null
 );
 
+const availableRootNotes = computed(() => rootNoteSelector.value?.availableRootNotes || []);
+
 const props = defineProps<{
   workoutMode: boolean;
 }>();
@@ -213,5 +215,6 @@ const presets = computed(() => {
 defineExpose({
   scaleToDisplay,
   dragNotesEnabled,
+  availableRootNotes,
 });
 </script>
