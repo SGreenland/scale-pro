@@ -10,7 +10,8 @@
     "start": "node dist/server.js",
     "migrate:deploy": "prisma migrate deploy",
     "postinstall": "prisma generate",
-    "db:seed": "ts-node src/seeders/notePatternSeeder.ts"
+    "db:seed": "ts-node src/seeders/notePatternSeeder.ts",
+    "db:seed-sotd": "ts-node src/seeders/scaleOfTheDaySeeder.ts"
   },
   "keywords": [],
   "author": "",
