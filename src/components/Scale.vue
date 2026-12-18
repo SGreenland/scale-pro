@@ -82,7 +82,7 @@
         @dragend="handleDragOrTouchEnd"
         @touchstart="handleTouchStart($event, note.name)"
         @touchend="handleDragOrTouchEnd"
-        @click="playNote(index, 0)"
+        @click="playNoteFromClick(index)"
         :id="index.toString()"
         class="bg-sky-200 border border-indigo-500 shadow rounded-2xl size-full flex items-center justify-center cursor-pointer dark:bg-sky-600 dark:text-white"
         :class="{
@@ -431,6 +431,22 @@ const setBuffers = () => {
   isLoadingAudio.value = false;
 };
 
+// iOS leaves the context "suspended" or "interrupted" until resumed from a user gesture
+const resumeAudioContext = async () => {
+  if (audioContext.state !== "running") {
+    try {
+      await audioContext.resume();
+    } catch (e) {
+      console.error("Failed to resume audio context", e);
+    }
+  }
+};
+
+const playNoteFromClick = async (index: number) => {
+  await resumeAudioContext();
+  playNote(index, 0);
+};
+
 const playNote = (index: number, time: number) => {
   const audioBuffer = audioBuffers.value[index];
   const source = audioContext.createBufferSource();
@@ -761,6 +777,7 @@ function handleAutoActions() {
 
 const toggleAudio = async () => {
   if (!audioIsPlaying.value) {
+    await resumeAudioContext();
     audioIsPlaying.value = true;
     noteIndex.value = noteSelection.value?.length
       ? scaleToDisplay.value.filter((note) =>
