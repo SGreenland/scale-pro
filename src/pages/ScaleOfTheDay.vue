@@ -26,7 +26,7 @@
           it is. You have five attempts to find the exact scale or arpeggio.
           Green means correct, amber means close, and red means incorrect.
         </p>
-        <p class="mb-4"><span class="italic font-semibold">Tip: </span>Clicking 'Hint' will reveal the intervals on the piano roll.</p>
+        <p class="mb-4"><span class="italic font-semibold">Tip: </span>'Hint' will reveal the intervals on the piano roll.</p>
         <h3 class="font-semibold mb-2 border-b">Color key</h3>
         <div class="grid gap-2">
           <div class="grid grid-cols-[1fr_2fr]">
