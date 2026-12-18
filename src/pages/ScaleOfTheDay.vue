@@ -6,7 +6,8 @@
       v-if="guessResult && guessResult !== 'Incorrect' && !modalDismissed"
       @close="modalDismissed = true"
     >
-      <h2 class="font-semibold text-lg mb-4">{{ guessResult }}!</h2>
+      <h2 class="font-semibold text-lg mb-3"><span v-if="guessResult === 'Correct'">🎉</span>{{ guessResult }}!</h2>
+      <p v-if="guessResult === 'Correct'" class="text-center mb-2">{{ attemptsToSuccessMessageMap }}</p>
       <div
         class="d-grid place-items-center bg-green-300 p-1 rounded w-fit m-auto"
       >
@@ -141,6 +142,21 @@ const maxAttempts = ref(5);
 const userAttemptCount = useSessionStorage("userAttemptCount", 0);
 const guesses = useSessionStorage<Guess[]>('userGuesses', []);
 const isSharp = computed(() => scaleConfig.selectedNote.includes("#"));
+
+const attemptsToSuccessMessageMap = computed(() => {
+   switch (userAttemptCount.value) {
+     case 1:
+       return "Fantastic - you must have perfect pitch!";
+     case 2:
+       return "Excellent - you got it on the second try!";
+     case 3:
+       return "Well done - third time's the charm!";
+     case 4:
+       return "Nice job - you got there in the end!";
+     case 5:
+       return "Phew - you made it to the last attempt!";
+   }
+});
 
 const cannotSubmit = computed(() => userHasSucceeded.value || userHasFailed.value || rootNoteGuess.value === "" || selectedPatternId.value === null);
 
