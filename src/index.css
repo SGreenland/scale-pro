@@ -331,6 +331,13 @@ html.light body {
   animation: reveal-from-right 0.5s linear;
 }
 
+.reveal-from-left,
+.reveal-from-right {
+  @media (prefers-reduced-motion) {
+    animation: none;
+  }
+}
+
 @keyframes reveal-from-left {
   from {
     opacity: 0;

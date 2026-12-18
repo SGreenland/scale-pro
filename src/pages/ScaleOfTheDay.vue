@@ -113,7 +113,7 @@
           'bg-red-300': rootGuessIsWrong(guess.rootGuess),
           'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
           'bg-green-300': guess.rootGuess === scaleConfig.selectedNote,
-          'motion-safe:reveal-from-left': index === guesses.length - 1,
+          'reveal-from-left': index === guesses.length - 1,
         }"
         >{{ guess.rootGuess }}</span
       >
@@ -122,7 +122,7 @@
         :class="{
           'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
           'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
-          'motion-safe:reveal-from-right': index === guesses.length - 1,
+          'reveal-from-right': index === guesses.length - 1,
         }"
         >{{ guess.scaleGuess }}</span
       >
