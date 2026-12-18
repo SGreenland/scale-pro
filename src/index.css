@@ -36,7 +36,6 @@ html.dark select {
   border-color: #444;
 }
 
-
 a {
   font-weight: 500;
   color: #646cff;
@@ -72,7 +71,7 @@ button {
 
 .dark button:not(.active-select) {
   background-color: #03243b;
-  color: whitesmoke
+  color: whitesmoke;
 }
 
 .dark button:hover {
@@ -82,7 +81,7 @@ button {
 .light .inverted-btn {
   background-color: #312e81;
   color: #ffca6b;
-  transition: all 0.10s;
+  transition: all 0.1s;
 }
 .inverted-btn:hover {
   outline-color: #747bff;
@@ -122,13 +121,69 @@ select {
   margin: 0 !important;
   border: 1px solid #6f6b6b;
   background-color: #fff;
-    &, &::picker(select) {
+  &,
+  &::picker(select) {
     appearance: base-select;
     margin-top: 0.25rem;
     border-radius: 8px;
     filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
     max-height: 300px;
-    scrollbar-color: #6f6b6b transparent;
+  }
+  &::picker(select) {
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 #f8fafc;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: #f8fafc;
+      border-radius: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border: 2px solid #f8fafc;
+      border-radius: 8px;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #64748b;
+    }
+  }
+  option:disabled::checkmark {
+    content: " ";
+  }
+}
+
+.dark select {
+  &::picker(select) {
+    scrollbar-color: #6366f1 #111827;
+
+    &::-webkit-scrollbar-track {
+      background: #111827;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #6366f1;
+      border-color: #111827;
+    }
+
+    &::-webkit-scrollbar-thumb:hover {
+      background: #818cf8;
+    }
+  }
+
+  option {
+    /* dropdown background and text color for dark mode */
+    background-color: #222;
+    color: #fff;
+    border-color: #444;
+    &:hover {
+      background-color: #333;
+    }
   }
 }
 
@@ -156,7 +211,6 @@ li.plus-tick::after {
   background-color: #6f6b6b3c;
   border-radius: 8px;
 }
-
 
 input[type="text"],
 input[type="password"],
@@ -249,7 +303,8 @@ html.light body {
 /* Animations */
 
 @keyframes radar {
-  75%, 100% {
+  75%,
+  100% {
     transform: scale(1.5);
     opacity: 0;
   }
