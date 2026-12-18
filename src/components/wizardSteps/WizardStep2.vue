@@ -44,7 +44,7 @@
 
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import { MusicalInstrument, VoiceType } from "src/types";
+import type { MusicalInstrument, VoiceType } from "../../types";
 import useSetupWizard from "../../composables/useSetupWizard";
 import { usePitchTracker } from "../../composables/usePitchTracker";
 import { vocalRangeNoteMap } from "../../data/wizardData";

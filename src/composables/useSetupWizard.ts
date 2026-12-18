@@ -1,4 +1,4 @@
-import { VoiceType } from 'src/types';
+import type { VoiceType } from '../types';
 import { ref } from 'vue';
 
 // dynamic values persisted across wizard steps

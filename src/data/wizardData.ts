@@ -1,6 +1,6 @@
 //tbc
 
-import { VoiceType, MusicalInstrument } from "src/types"
+import type { VoiceType, MusicalInstrument } from "../types"
 
 export const voiceTypeStartNoteMap: Record<VoiceType, string> = {
   "Soprano": "E4",
