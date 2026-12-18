@@ -88,7 +88,7 @@
         :class="{
           'relative bottom-4 w-1/2 h-5/6 m-auto z-50 border-0 bg-transparent dark:border-0 dark:bg-transparent shadow-none':
             currentSettings.gridType === 'Guitar tab',
-          'hidden': hideNotes
+          'hidden': hidePattern
         }"
         :style="{
           gridRowStart:
@@ -98,7 +98,7 @@
           gridColumnStart: index + 1,
         }"
       >
-        <span class="select-none" draggable="false"
+        <span :class="{'hidden': hideNoteNames}" class="select-none" draggable="false"
           >{{
             currentSettings.gridType !== "Guitar tab"
               ? getNoteName(note.name)
@@ -205,13 +205,14 @@ import useReorderNotes from "../composables/useReorderNotes";
 import { Note } from "../types";
 import PitchTrackingInfoModal from "./PitchTrackingInfoModal.vue";
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   dragNotesEnabled: boolean;
   availableRootNotes: Note[];
-  hideNotes?: boolean;
-}>(), {
-  hideNotes: false
-});
+  hideNoteNames?: boolean;
+  hidePattern?: boolean;
+}>();
+
+console.log(props.hideNoteNames)
 
 const draggedNoteId = ref<string | null>(null);
 const ghostNote = ref<{

@@ -1,64 +1,240 @@
 <template>
-    <div class="xl:w-2/3 lg:w-5/6 m-auto flex flex-col gap-3 w-full max-sm:text-[0.9rem]">
-        <div class="flex gap-2">
-            <root-note-selector class="w-max" v-model="scaleConfig.selectedNote" />
-            <select class="grow" v-model="selectedPatternId" @change="guessScale">
-                <option v-for="pattern in allAvailablePatterns" :key="pattern.id" :value="pattern.id">{{ pattern.name }}</option>
-            </select>
-            <button type="button" class="px-3 rounded" @click="showHint = true" :disabled="showHint">
-                Hint
-            </button>
-        </div>
-        <p v-if="guessResult">{{ guessResult }}</p>
-        <Scale :drag-notes-enabled="false" :available-root-notes="notes" :hide-notes="!showHint" />
+  <div
+    class="xl:w-2/3 lg:w-5/6 m-auto flex flex-col gap-3 w-full max-sm:text-[0.9rem] mt-4"
+  >
+    <ModalWrapper
+      v-if="guessResult && guessResult !== 'Incorrect' && !modalDismissed"
+      @close="modalDismissed = true"
+    >
+      <h2 class="font-semibold text-lg mb-4">{{ guessResult }}!</h2>
+      <div
+        class="d-grid place-items-center bg-green-300 p-1 rounded w-fit m-auto"
+      >
+        {{ scaleOfTheDayNiceName }}
+      </div>
+    </ModalWrapper>
+    <h1 class="text-xl">Scale of the Day</h1>
+    <div class="flex flex-col gap-2">
+      <div class="flex gap-2">
+          <root-note-selector
+            class="w-max"
+            v-model="rootNoteGuess"
+            placeholder="Select note"
+          />
+          <select class="grow" v-model="selectedPatternId">
+            <option disabled :value="null">Select pattern</option>
+            <option
+              v-for="pattern in allAvailablePatterns"
+              :key="pattern.id"
+              :value="pattern.id"
+            >
+              {{ pattern.name }}
+            </option>
+          </select>
+      </div>
+      <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            class="inverted-btn"
+            @click="showHint = true"
+            :disabled="showHint"
+          >
+            Hint
+          </button>
+          <button
+            type="button"
+            class="shadow-md lg:w-48"
+            @click="guessScale"
+            :disabled="cannotSubmit"
+          >
+            Guess!
+          </button>
+      </div>
     </div>
+    <div
+      v-for="(guess, index) in guesses"
+      :key="index"
+      class="flex gap-1 lg:w-1/3 w-1/2 m-auto justify-center"
+    >
+      <span
+        class="p-1 rounded"
+        :class="{
+          'bg-red-300': rootGuessIsWrong(guess.rootGuess),
+          'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
+          'bg-green-300': guess.rootGuess === scaleConfig.selectedNote,
+        }"
+        >{{ guess.rootGuess }}</span
+      >
+      <span
+        class="p-1 rounded"
+        :class="{
+          'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
+          'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
+        }"
+        >{{ guess.scaleGuess }}</span
+      >
+    </div>
+    <p>
+      {{
+        !userAttemptCount
+          ? `You have ${maxAttempts} attempts to guess the Scale/Interval/Arpeggio - Hit play to listen!`
+          : `You have ${maxAttempts - userAttemptCount} attempt(s) left!`
+      }}
+    </p>
+    <audio-controls
+      style="max-width: 220px;"
+      :audioIsPlaying="scaleComponent?.audioIsPlaying || false"
+      mode="practice"
+      :isInvalidTempo="false"
+      @toggleAudio="scaleComponent?.toggleAudio"
+    >
+    </audio-controls>
+    <Scale
+      ref="scaleComponent"
+      :drag-notes-enabled="false"
+      :available-root-notes="notes"
+      :hide-pattern="shouldHidePattern"
+      :hide-note-names="shouldHideNoteNames"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
-    import { notes } from '../NotesAndScales'
-    import Scale from '../components/Scale.vue';
-    import RootNoteSelector from '../components/RootNoteSelector.vue';
-    import { onBeforeMount, ref } from 'vue';
-    import axios from 'axios';
-    import { scaleConfig } from '../GlobalState';
+import { notes } from "../NotesAndScales";
+import Scale from "../components/Scale.vue";
+import RootNoteSelector from "../components/RootNoteSelector.vue";
+import { onBeforeMount, ref, computed, watch } from "vue";
+import axios from "axios";
+import { scaleConfig } from "../GlobalState";
+import { useSessionStorage } from "../composables/useSessionStorage";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import AudioControls from "../components/AudioControls.vue";
+import ModalWrapper from "../components/reuseable/ModalWrapper.vue";
 
-    const allAvailablePatterns = ref<Array<{ id: number; name: string }>>([]);
-    const selectedPatternId = ref<number | null>(null);
-    const guessResult = ref('');
-    const showHint = ref(false);
-    const scaleOfTheDayPatternId = ref<number | null>(null);
+type Guess = {
+  rootGuess: string;
+  scaleGuess: string | undefined;
+};
 
-    onBeforeMount(async () => {
-        try {
-            const response = await axios.get('/api/note-patterns/sotd');
-            allAvailablePatterns.value = response.data.allAvailablePatterns ?? [];
+type GuessResult =
+  | "Correct"
+  | "Incorrect"
+  | "Better luck next time"
+  | "Could not find that pattern";
 
-            const scaleOfTheDay = response.data.scaleOfTheDay;
-            if (!scaleOfTheDay) return;
+const allAvailablePatterns = ref<Array<{ id: number; name: string }>>([]);
+const selectedPatternId = ref<number | null>(null);
+const guessResult = useSessionStorage<GuessResult | "">("guessResult", "");
+const modalDismissed = ref(false);
+const showHint = ref(false);
+const scaleOfTheDayPatternId = ref<number | null>(null);
+const rootNoteGuess = ref("");
+const scaleComponent = ref({
+  audioIsPlaying: false,
+  toggleAudio: () => {},
+});
 
-            scaleConfig.selectedNote = scaleOfTheDay.rootNote;
-            scaleConfig.selectedPattern = scaleOfTheDay.notePattern;
-            scaleConfig.noteOrder = null;
-            scaleOfTheDayPatternId.value = scaleOfTheDay.notePattern.id;
-        } catch (error: unknown) {
-            console.error('Could not load the scale of the day', error);
-        }
-    });
+const maxAttempts = ref(5);
+const userAttemptCount = useSessionStorage("userAttemptCount", 0);
+const guesses = useSessionStorage<Guess[]>('userGuesses', []);
+const isSharp = computed(() => scaleConfig.selectedNote.includes("#"));
 
-    function guessScale() {
-        if (!selectedPatternId.value) {
-            guessResult.value = 'Could not find that pattern';
-            return;
-        }
+const cannotSubmit = computed(() => userHasSucceeded.value || userHasFailed.value || rootNoteGuess.value === "" || selectedPatternId.value === null);
 
-        guessResult.value =
-            selectedPatternId.value === scaleOfTheDayPatternId.value
-                ? 'Correct!'
-                : 'Incorrect guess';
-    }
+const rootGuessIsWrong = (guess: string) => {
+  if (isSharp.value) {
+    return guess[0] !== scaleConfig.selectedNote[0] || guess[1] !== scaleConfig.selectedNote[1];
+  }
+  return guess[0] !== scaleConfig.selectedNote[0];
+};
+
+const rootGuessIsCorrectNoteButWrongOctave = (guess: string) => {
+  if (isSharp.value) {
+    //both first and second characters must match for sharp notes
+    return (
+      guess[0] === scaleConfig.selectedNote[0] &&
+      guess[1] === scaleConfig.selectedNote[1] &&
+      guess !== scaleConfig.selectedNote
+    );
+  }
+  //for non-sharp notes, only the first character must match
+  return (
+    guess[0] === scaleConfig.selectedNote[0] &&
+    guess !== scaleConfig.selectedNote
+  );
+};
+
+const userHasSucceeded = computed(() => guessResult.value === "Correct");
+const userHasFailed = computed(() => userAttemptCount.value === maxAttempts.value);
+
+const shouldHidePattern = computed(() => {
+  if(showHint.value) {
+    return false;
+  }
+  if (!userHasSucceeded.value && !userHasFailed.value) {
+    return true;
+  }
+  return false;
+});
+const shouldHideNoteNames = computed(() => {
+  //if showing hint and hasn't guessed correctly, do NOT show note names
+  if (showHint.value && !userHasSucceeded.value && !userHasFailed.value)
+    return true;
+  return false;
+});
+
+const scaleOfTheDayNiceName = computed(() => {
+  return scaleConfig.selectedNote + " " + scaleConfig.selectedPattern.name;
+});
+
+onBeforeMount(async () => {
+  try {
+    const response = await axios.get("/api/note-patterns/sotd");
+    allAvailablePatterns.value = response.data.allAvailablePatterns ?? [];
+
+    const scaleOfTheDay = response.data.scaleOfTheDay;
+    if (!scaleOfTheDay) return;
+
+    scaleConfig.selectedNote = scaleOfTheDay.rootNote;
+    scaleConfig.selectedPattern = scaleOfTheDay.notePattern;
+    const noteOrder =
+      scaleOfTheDay.notePattern.pattern?.map(
+        (_: number, index: number) => index,
+      ) ?? [];
+    scaleConfig.noteOrder = noteOrder;
+    scaleOfTheDayPatternId.value = scaleOfTheDay.notePattern.id;
+  } catch (error: unknown) {
+    console.error("Could not load the scale of the day", error);
+  }
+});
+
+function guessScale() {
+  if (!selectedPatternId.value) {
+    guessResult.value = "Could not find that pattern";
+    return;
+  }
+  userAttemptCount.value++;
+
+  guessResult.value =
+    selectedPatternId.value === scaleOfTheDayPatternId.value &&
+    rootNoteGuess.value === scaleConfig.selectedNote
+      ? "Correct"
+      : "Incorrect";
+
+  guesses.value.push({
+    rootGuess: rootNoteGuess.value,
+    scaleGuess: allAvailablePatterns.value.find(
+      (p) => p.id == selectedPatternId.value,
+    )?.name,
+  });
+}
+
+watch(userAttemptCount, (newValue) => {
+  if (newValue >= maxAttempts.value && !userHasSucceeded.value) {
+    guessResult.value = "Better luck next time";
+  }
+});
 </script>
 
-<style scoped>
-
-</style>
-
+<style scoped></style>

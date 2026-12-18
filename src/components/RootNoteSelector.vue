@@ -1,5 +1,6 @@
 <template>
   <select style="max-height: 200px;" id="note-selector" v-model="modelValue">
+    <option v-if="!modelValue && placeholder" disabled value="">{{ placeholder  }}</option>
     <option v-for="(note, index) in availableRootNotes" :key="index">
       {{ note.name }}
     </option>
@@ -10,6 +11,10 @@
 import { computed } from "vue";
 import { notes } from "../NotesAndScales";
 import { settings } from "../GlobalState";
+
+const props = defineProps<{
+  placeholder?: string;
+}>();
 // root notes can only be up to C6
 // @ts-ignore
 const rootNotes = notes.filter((note, index) => index <= 47);
