@@ -57,19 +57,21 @@
       class="flex gap-1 lg:w-1/3 w-1/2 m-auto justify-center"
     >
       <span
-        class="p-1 rounded"
+        class="p-1 rounded truncate"
         :class="{
           'bg-red-300': rootGuessIsWrong(guess.rootGuess),
           'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
           'bg-green-300': guess.rootGuess === scaleConfig.selectedNote,
+          'reveal-from-left' : index === guesses.length - 1
         }"
         >{{ guess.rootGuess }}</span
       >
       <span
-        class="p-1 rounded"
+        class="p-1 rounded truncate"
         :class="{
           'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
           'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
+          'reveal-from-right': index === guesses.length - 1
         }"
         >{{ guess.scaleGuess }}</span
       >

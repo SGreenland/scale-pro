@@ -23,19 +23,6 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.fade-in {
-  animation: fadeIn 1.5s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* index.css */
 html.dark body {
   background-color: #111;
@@ -259,9 +246,54 @@ html.light body {
   }
 } */
 
+/* Animations */
+
 @keyframes radar {
   75%, 100% {
     transform: scale(1.5);
     opacity: 0;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 1.2s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reveal-from-left {
+  animation: reveal-from-left 0.5s linear;
+}
+
+.reveal-from-right {
+  animation: reveal-from-right 0.5s linear;
+}
+
+@keyframes reveal-from-left {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes reveal-from-right {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
