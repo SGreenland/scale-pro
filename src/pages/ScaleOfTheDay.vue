@@ -6,56 +6,106 @@
       v-if="guessResult && guessResult !== 'Incorrect' && !modalDismissed"
       @close="modalDismissed = true"
     >
-      <h2 class="font-semibold text-lg mb-3"><span v-if="guessResult === 'Correct'">🎉</span>{{ guessResult }}!</h2>
-      <p v-if="guessResult === 'Correct'" class="text-center mb-2">{{ attemptsToSuccessMessageMap }}</p>
+      <h2 class="font-semibold text-lg mb-3">
+        <span v-if="guessResult === 'Correct'">🎉</span>{{ guessResult }}!
+      </h2>
+      <p v-if="guessResult === 'Correct'" class="text-center mb-2">
+        {{ attemptsToSuccessMessageMap }}
+      </p>
       <div
-        class="d-grid place-items-center bg-green-300 p-1 rounded w-fit m-auto"
+        class="d-grid place-items-center bg-green-300 p-1 rounded w-fit m-auto dark:text-black"
       >
         {{ scaleOfTheDayNiceName }}
       </div>
     </ModalWrapper>
-    <h1 class="text-xl">Scale of the Day</h1>
+    <ModalWrapper v-if="showHelpModal" @close="showHelpModal = false">
+      <div class="px-2 pb-1 text-left">
+        <h2 class="text-xl font-semibold text-center mb-4">How to play</h2>
+        <p class="mb-4">
+          Listen to the scale, then choose the root note and pattern you think
+          it is. You have five attempts to find the exact scale or arpeggio.
+          Green means correct, amber means close, and red means incorrect.
+        </p>
+        <p class="mb-4"><span class="italic font-semibold">Tip: </span>Clicking 'Hint' will reveal the intervals on the piano roll.</p>
+        <h3 class="font-semibold mb-2 border-b">Color key</h3>
+        <div class="grid gap-2">
+          <div class="grid grid-cols-[1fr_2fr]">
+            <span
+              class="w-20 center-xy p-1 rounded bg-green-300 dark:text-black"
+              >Green</span
+            >
+            <span>The root note or pattern is correct.</span>
+          </div>
+          <div class="grid grid-cols-[1fr_2fr]">
+            <span
+              class="w-20 center-xy p-1 rounded bg-amber-300 dark:text-black"
+              >Amber</span
+            >
+            <span>The root note is correct, but the octave is wrong.</span>
+          </div>
+          <div class="grid grid-cols-[1fr_2fr]">
+            <span
+              class="w-20 center-xy p-1 rounded bg-red-300 dark:text-black"
+              >Red</span
+            >
+            <span>The root note or pattern is incorrect.</span>
+          </div>
+        </div>
+      </div>
+    </ModalWrapper>
+    <div class="flex items-center justify-center relative">
+      <h1 class="text-xl">Scale of the Day</h1>
+    </div>
     <div class="flex flex-col gap-2">
       <div class="flex gap-2">
-          <root-note-selector
-            class="w-max"
-            v-model="rootNoteGuess"
-            placeholder="Select note"
-          />
-          <select class="grow" v-model="selectedPatternId">
-            <option disabled :value="null">Select pattern</option>
-            <option
-              v-for="pattern in allAvailablePatterns"
-              :key="pattern.id"
-              :value="pattern.id"
-            >
-              {{ pattern.name }}
-            </option>
-          </select>
+        <root-note-selector
+          class="w-max"
+          v-model="rootNoteGuess"
+          placeholder="Select note"
+        />
+        <select class="grow" v-model="selectedPatternId">
+          <option disabled :value="null">Select pattern</option>
+          <option
+            v-for="pattern in allAvailablePatterns"
+            :key="pattern.id"
+            :value="pattern.id"
+          >
+            {{ pattern.name }}
+          </option>
+        </select>
       </div>
-      <div class="flex justify-end gap-2">
-          <button
-            type="button"
-            class="inverted-btn"
-            @click="showHint = true"
-            :disabled="showHint"
-          >
-            Hint
-          </button>
-          <button
-            type="button"
-            class="shadow-md lg:w-48"
-            @click="guessScale"
-            :disabled="cannotSubmit"
-          >
-            Guess!
-          </button>
+      <div class="flex justify-end gap-2 pb-2 border-b">
+        <button
+          type="button"
+          aria-label="Open Scale of the Day help"
+          title="How to play"
+          @click="showHelpModal = true"
+        >
+          How to play
+          <FontAwesomeIcon :icon="faCircleQuestion" size="lg" />
+        </button>
+        <button
+          type="button"
+          class="inverted-btn"
+          @click="showHint = true"
+          :disabled="showHint"
+        >
+          Hint
+        </button>
+        <button
+          type="button"
+          class="shadow-md lg:w-48"
+          @click="guessScale"
+          :disabled="cannotSubmit"
+        >
+          Guess!
+        </button>
       </div>
     </div>
     <div
       v-for="(guess, index) in guesses"
       :key="index"
-      class="flex gap-1 lg:w-1/3 w-1/2 m-auto justify-center"
+      class="flex gap-1 lg:w-1/3 w-1/2 m-auto justify-center dark:text-black"
     >
       <span
         class="p-1 rounded truncate"
@@ -63,7 +113,7 @@
           'bg-red-300': rootGuessIsWrong(guess.rootGuess),
           'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
           'bg-green-300': guess.rootGuess === scaleConfig.selectedNote,
-          'motion-safe:reveal-from-left' : index === guesses.length - 1
+          'motion-safe:reveal-from-left': index === guesses.length - 1,
         }"
         >{{ guess.rootGuess }}</span
       >
@@ -72,7 +122,7 @@
         :class="{
           'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
           'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
-          'motion-safe:reveal-from-right': index === guesses.length - 1
+          'motion-safe:reveal-from-right': index === guesses.length - 1,
         }"
         >{{ guess.scaleGuess }}</span
       >
@@ -85,7 +135,7 @@
       }}
     </p>
     <audio-controls
-      style="max-width: 220px;"
+      style="max-width: 220px"
       :audioIsPlaying="scaleComponent?.audioIsPlaying || false"
       mode="practice"
       :isInvalidTempo="false"
@@ -111,7 +161,7 @@ import axios from "axios";
 import { scaleConfig } from "../GlobalState";
 import { useSessionStorage } from "../composables/useSessionStorage";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
+import { faCircleQuestion } from "@fortawesome/free-solid-svg-icons";
 import AudioControls from "../components/AudioControls.vue";
 import ModalWrapper from "../components/reuseable/ModalWrapper.vue";
 
@@ -130,6 +180,7 @@ const allAvailablePatterns = ref<Array<{ id: number; name: string }>>([]);
 const selectedPatternId = ref<number | null>(null);
 const guessResult = useSessionStorage<GuessResult | "">("guessResult", "");
 const modalDismissed = ref(false);
+const showHelpModal = ref(false);
 const showHint = ref(false);
 const scaleOfTheDayPatternId = ref<number | null>(null);
 const rootNoteGuess = ref("");
@@ -140,29 +191,38 @@ const scaleComponent = ref({
 
 const maxAttempts = ref(5);
 const userAttemptCount = useSessionStorage("userAttemptCount", 0);
-const guesses = useSessionStorage<Guess[]>('userGuesses', []);
+const guesses = useSessionStorage<Guess[]>("userGuesses", []);
 const isSharp = computed(() => scaleConfig.selectedNote.includes("#"));
 
 const attemptsToSuccessMessageMap = computed(() => {
-   switch (userAttemptCount.value) {
-     case 1:
-       return "Fantastic - you must have perfect pitch!";
-     case 2:
-       return "Excellent - you got it on the second try!";
-     case 3:
-       return "Well done - third time's the charm!";
-     case 4:
-       return "Nice job - you got there in the end!";
-     case 5:
-       return "Phew - you made it to the last attempt!";
-   }
+  switch (userAttemptCount.value) {
+    case 1:
+      return "Fantastic - you must have perfect pitch!";
+    case 2:
+      return "Excellent - you got it on the second try!";
+    case 3:
+      return "Well done - third time's the charm!";
+    case 4:
+      return "Nice job - you got there in the end!";
+    case 5:
+      return "Phew - you made it to the last attempt!";
+  }
 });
 
-const cannotSubmit = computed(() => userHasSucceeded.value || userHasFailed.value || rootNoteGuess.value === "" || selectedPatternId.value === null);
+const cannotSubmit = computed(
+  () =>
+    userHasSucceeded.value ||
+    userHasFailed.value ||
+    rootNoteGuess.value === "" ||
+    selectedPatternId.value === null,
+);
 
 const rootGuessIsWrong = (guess: string) => {
   if (isSharp.value) {
-    return guess[0] !== scaleConfig.selectedNote[0] || guess[1] !== scaleConfig.selectedNote[1];
+    return (
+      guess[0] !== scaleConfig.selectedNote[0] ||
+      guess[1] !== scaleConfig.selectedNote[1]
+    );
   }
   return guess[0] !== scaleConfig.selectedNote[0];
 };
@@ -184,10 +244,12 @@ const rootGuessIsCorrectNoteButWrongOctave = (guess: string) => {
 };
 
 const userHasSucceeded = computed(() => guessResult.value === "Correct");
-const userHasFailed = computed(() => userAttemptCount.value === maxAttempts.value);
+const userHasFailed = computed(
+  () => userAttemptCount.value === maxAttempts.value,
+);
 
 const shouldHidePattern = computed(() => {
-  if(showHint.value) {
+  if (showHint.value) {
     return false;
   }
   if (!userHasSucceeded.value && !userHasFailed.value) {
