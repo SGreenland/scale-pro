@@ -17,6 +17,7 @@
 <script setup lang="ts">
 import axios from "axios";
 import { computed, onBeforeMount, watch } from "vue";
+import { useRouter } from "vue-router";
 import Menu from "./components/Menu.vue";
 import EmailVerificationModal from "./components/VerifyEmailModal.vue";
 import WelcomeModal from "./components/WelcomeModal.vue";
@@ -30,6 +31,8 @@ import {
   userUnlockedPatternIds,
   emailToVerify,
 } from "./GlobalState";
+
+const router = useRouter();
 
 const shouldShowWelcomeModal = computed(() => {
   return hasUserJustSignedUp.value && currentLoggedInUser.value !== null;
@@ -50,10 +53,8 @@ onBeforeMount(() => {
   }
 });
 
-watch(
-  () => currentLoggedInUser.value,
-  () => {
-    axios
+const loadScalePatterns = () => {
+   axios
       .get("api/note-patterns")
       .then((response) => {
         availablePatterns.value = response.data.notePatterns;
@@ -76,8 +77,24 @@ watch(
       .catch((error) => {
         console.error("Error fetching note patterns:", error);
       });
+};
+
+watch(
+  () => currentLoggedInUser.value,
+  () => {
+    loadScalePatterns();
   },
   { immediate: true}
+);
+
+// on view change compare previous and current route to perform actions if needed
+watch(
+  () => router.currentRoute.value.path,
+  (newRoute, oldRoute) => {
+    if(oldRoute === "/sotd" && newRoute === "/"){
+      loadScalePatterns();
+    }
+  }
 );
 </script>
 

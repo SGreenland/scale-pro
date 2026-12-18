@@ -53,7 +53,7 @@ const routes = [
     }},
     {path: '/forgot-password', component: ForgotPassword, name: 'Forgot Password', meta: {excludeFromNav: true}},
     {path: '/reset-password', component: ResetPassword, name: 'Reset Password', meta: {excludeFromNav: true}},
-    {path: '/scale-of-the-day', component: () => import('./pages/ScaleOfTheDay.vue'), name: 'Scale of the Day'}
+    {path: '/sotd', component: () => import('./pages/ScaleOfTheDay.vue'), name: 'Scale of the Day'}
 ];
 
 
