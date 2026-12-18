@@ -98,7 +98,7 @@
           @click="guessScale"
           :disabled="cannotSubmit"
         >
-          Guess!
+          Submit guess
         </button>
       </div>
     </div>
