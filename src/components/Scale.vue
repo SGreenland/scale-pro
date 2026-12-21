@@ -212,7 +212,6 @@ const props = defineProps<{
   hidePattern?: boolean;
 }>();
 
-console.log(props.hideNoteNames)
 
 const draggedNoteId = ref<string | null>(null);
 const ghostNote = ref<{

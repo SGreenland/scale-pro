@@ -138,7 +138,7 @@
       style="max-width: 220px"
       :audioIsPlaying="scaleComponent?.audioIsPlaying || false"
       mode="practice"
-      :isInvalidTempo="false"
+      :disabled="scaleIsLoading"
       @toggleAudio="scaleComponent?.toggleAudio"
     >
     </audio-controls>
@@ -156,7 +156,7 @@
 import { notes } from "../NotesAndScales";
 import Scale from "../components/Scale.vue";
 import RootNoteSelector from "../components/RootNoteSelector.vue";
-import { onBeforeMount, ref, computed, watch } from "vue";
+import {  ref, computed, watch, onMounted, nextTick } from "vue";
 import axios from "axios";
 import { scaleConfig } from "../GlobalState";
 import { useSessionStorage } from "../composables/useSessionStorage";
@@ -176,6 +176,7 @@ type GuessResult =
   | "Better luck next time"
   | "Could not find that pattern";
 
+const scaleIsLoading = ref(false);
 const allAvailablePatterns = ref<Array<{ id: number; name: string }>>([]);
 const selectedPatternId = ref<number | null>(null);
 const guessResult = useSessionStorage<GuessResult | "">("guessResult", "");
@@ -268,14 +269,16 @@ const scaleOfTheDayNiceName = computed(() => {
   return scaleConfig.selectedNote + " " + scaleConfig.selectedPattern.name;
 });
 
-onBeforeMount(async () => {
+onMounted(async () => {
   try {
+    scaleIsLoading.value = true;
     const response = await axios.get("/api/note-patterns/sotd");
     allAvailablePatterns.value = response.data.allAvailablePatterns ?? [];
 
     const scaleOfTheDay = response.data.scaleOfTheDay;
     if (!scaleOfTheDay) return;
 
+    await nextTick();
     scaleConfig.selectedNote = scaleOfTheDay.rootNote;
     scaleConfig.selectedPattern = scaleOfTheDay.notePattern;
     const noteOrder =
@@ -286,6 +289,8 @@ onBeforeMount(async () => {
     scaleOfTheDayPatternId.value = scaleOfTheDay.notePattern.id;
   } catch (error: unknown) {
     console.error("Could not load the scale of the day", error);
+  } finally {
+    scaleIsLoading.value = false;
   }
 });
 

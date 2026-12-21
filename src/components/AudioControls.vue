@@ -14,7 +14,7 @@
       </div>
       <button
         class="disabled:opacity-50 h-10 flex items-center shadow-sm dark:shadow-indigo-200 focus:outline-none"
-        :disabled="isInvalidTempo"
+        :disabled="disabled"
         :class="{ 'border-[#de9898]': audioIsPlaying }"
         @click="mode === 'practice' ? $emit('toggleAudio') : $emit('toggleWorkout')"
       >
@@ -39,11 +39,13 @@ import { faArrowsLeftRight, faPlay, faRepeat, faStop } from "@fortawesome/free-s
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
 import { playBackOptions } from "../GlobalState";
 
-defineProps<{
+withDefaults(defineProps<{
   audioIsPlaying: boolean;
   mode: string;
-  isInvalidTempo: boolean | undefined;
-}>();
+  disabled: boolean;
+}>(), {
+  disabled: false
+})
 
 </script>
 

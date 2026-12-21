@@ -71,7 +71,7 @@ watch(() => tabsComponent.value.currentTab, () => {
         :max="300"
       />
       <audio-controls
-        :isInvalidTempo="tempoSelect?.isInvalidTempo"
+        :disabled="tempoSelect?.isInvalidTempo || false"
         :mode="tabsComponent.currentTab"
         :audioIsPlaying="scaleComponent?.audioIsPlaying || false"
         @toggleAudio="scaleComponent?.toggleAudio"
