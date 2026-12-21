@@ -153,6 +153,24 @@
           </div>
         </div>
       </accordion-single>
+      <accordion-single
+        id="sotdDifficultyAccordion"
+        title="Scale of the Day"
+        :extra-summary-classes="sectionHeaderClasses"
+      >
+      <div class="p-4">
+        <h4 class="font-semibold mb-4">Difficulty:</h4>
+        <div class="grid gap-3" v-for="diff, index in sotdDifficultyOptions">
+          <span class="flex gap-4">
+            <input :id="diff"  type="radio" :value="diff" v-model="sotdDifficulty">
+            <label :for="diff">{{ diff }}</label>
+          </span>
+        </div>
+      </div>
+
+
+
+      </accordion-single>
     </div>
     <submit-button
       v-if="currentLoggedInUser?.hasPremiumAccess"
@@ -168,7 +186,7 @@
 import { LoopGapOption } from "@scalemaestro/shared-types";
 import axios from "axios";
 import { onMounted, ref } from "vue";
-import { currentLoggedInUser, currentSettings, isDark } from "../GlobalState";
+import { currentLoggedInUser, currentSettings, isDark, sotdDifficulty } from "../GlobalState";
 import PatternSelector from "./PatternSelector.vue";
 import AccordionSingle from "./reuseable/AccordionSingle.vue";
 import CardWrapper from "./reuseable/CardWrapper.vue";
@@ -185,6 +203,8 @@ const optionInlineClasses: string =
   "flex flex-wrap items-center justify-between py-3 px-2 border-b option";
 const optionClasses: string = "grid gap-2 p-3 border-b option";
 const LoopGapOptions: LoopGapOption[] = ["Auto", "None", "Custom"];
+const sotdDifficultyOptions: ("Beginner" | "Intermediate" | "Advanced" | "Maestro")[] = ["Beginner", "Intermediate", "Advanced", "Maestro"];
+
 // const pitchTrackingAccordion = ref<InstanceType<typeof AccordionSingle> | null>(
 //   null
 // );
@@ -205,6 +225,14 @@ onMounted(() => {
       );
       if (pitchTrackingAccordion) {
         (pitchTrackingAccordion as HTMLDetailsElement).open = true;
+      }
+      break;
+    case "sotd-difficulty":
+      const sotdDifficultyAccordion = document.getElementById(
+        "sotdDifficultyAccordion"
+      );
+      if (sotdDifficultyAccordion) {
+        (sotdDifficultyAccordion as HTMLDetailsElement).open = true;
       }
       break;
   }

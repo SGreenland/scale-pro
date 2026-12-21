@@ -1,6 +1,7 @@
 import { NotePattern, NotePatternCategory, Settings } from "@scalemaestro/shared-types";
 import { computed, reactive, ref, watch } from "vue";
 import { useSessionStorage } from "./composables/useSessionStorage";
+import { useLocalStorage } from "./composables/useLocalStorage";
 import { guitarScaleStringPatterns } from "./NotesAndScales";
 import {
   PlayBackOptions,
@@ -242,3 +243,5 @@ const maxCentsMap = {
 export const computedMaxCents = computed(() => {
   return maxCentsMap[currentSettings.value.pitchToleranceLevel];
 });
+
+export const sotdDifficulty = useLocalStorage<("Beginner" | "Intermediate" | "Advanced" | "Maestro")>('user-sotd-difficulty', "Intermediate");

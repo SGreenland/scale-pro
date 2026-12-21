@@ -1,5 +1,6 @@
 <template>
   <div
+    id="scaleOfTheDay"
     class="xl:w-2/3 lg:w-5/6 m-auto flex flex-col gap-3 w-full max-sm:text-[0.9rem] mt-4"
   >
     <ModalWrapper
@@ -13,7 +14,7 @@
         {{ attemptsToSuccessMessageMap }}
       </p>
       <div
-        class="d-grid place-items-center bg-green-300 p-1 rounded w-fit m-auto dark:text-black"
+        class="d-grid place-items-center bg-green-300 p-1 rounded-lg w-fit m-auto dark:text-black"
       >
         {{ scaleOfTheDayNiceName }}
       </div>
@@ -31,21 +32,21 @@
         <div class="grid gap-2">
           <div class="grid grid-cols-[1fr_2fr]">
             <span
-              class="w-20 center-xy p-1 rounded bg-green-300 dark:text-black"
+              class="w-20 center-xy p-1 rounded-lg bg-green-300 dark:text-black max-h-min"
               >Green</span
             >
             <span>The root note or pattern is correct.</span>
           </div>
           <div class="grid grid-cols-[1fr_2fr]">
             <span
-              class="w-20 center-xy p-1 rounded bg-amber-300 dark:text-black"
+              class="w-20 center-xy p-1 rounded-lg bg-amber-300 dark:text-black max-h-min"
               >Amber</span
             >
             <span>The root note is correct, but the octave is wrong.</span>
           </div>
           <div class="grid grid-cols-[1fr_2fr]">
             <span
-              class="w-20 center-xy p-1 rounded bg-red-300 dark:text-black"
+              class="w-20 center-xy p-1 rounded-lg bg-red-300 dark:text-black max-h-min"
               >Red</span
             >
             <span>The root note or pattern is incorrect.</span>
@@ -74,7 +75,10 @@
           </option>
         </select>
       </div>
-      <div class="flex justify-end gap-2 pb-2 border-b">
+      <div class="flex items-center justify-end gap-2 pb-2 border-b">
+        <router-link class="max-sm:me-auto" to="/settings?section=sotd-difficulty">
+          <font-awesome-icon :icon="faCog" size="lg" />
+        </router-link>
         <button
           type="button"
           aria-label="Open Scale of the Day help"
@@ -82,7 +86,7 @@
           @click="showHelpModal = true"
         >
           How to play
-          <FontAwesomeIcon :icon="faCircleQuestion" size="lg" />
+          <font-awesome-icon :icon="faCircleQuestion" size="lg" />
         </button>
         <button
           type="button"
@@ -105,10 +109,10 @@
     <div
       v-for="(guess, index) in guesses"
       :key="index"
-      class="flex gap-1 lg:w-1/3 w-1/2 m-auto justify-center dark:text-black"
+      class="grid gap-1 grid-cols-[1fr_2fr] lg:w-1/3 w-1/2 m-auto justify-center dark:text-black"
     >
       <span
-        class="p-1 rounded truncate"
+        class="p-1 rounded-lg truncate"
         :class="{
           'bg-red-300': rootGuessIsWrong(guess.rootGuess),
           'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
@@ -118,7 +122,7 @@
         >{{ guess.rootGuess }}</span
       >
       <span
-        class="p-1 rounded truncate"
+        class="p-1 rounded-lg truncate"
         :class="{
           'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
           'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
@@ -158,10 +162,10 @@ import Scale from "../components/Scale.vue";
 import RootNoteSelector from "../components/RootNoteSelector.vue";
 import {  ref, computed, watch, onMounted, nextTick } from "vue";
 import axios from "axios";
-import { scaleConfig } from "../GlobalState";
+import { scaleConfig, sotdDifficulty, tempo } from "../GlobalState";
 import { useSessionStorage } from "../composables/useSessionStorage";
 import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
-import { faCircleQuestion } from "@fortawesome/free-solid-svg-icons";
+import { faCircleQuestion, faCog } from "@fortawesome/free-solid-svg-icons";
 import AudioControls from "../components/AudioControls.vue";
 import ModalWrapper from "../components/reuseable/ModalWrapper.vue";
 
@@ -190,7 +194,7 @@ const scaleComponent = ref({
   toggleAudio: () => {},
 });
 
-const maxAttempts = ref(5);
+const maxAttempts = ref(6);
 const userAttemptCount = useSessionStorage("userAttemptCount", 0);
 const guesses = useSessionStorage<Guess[]>("userGuesses", []);
 const isSharp = computed(() => scaleConfig.selectedNote.includes("#"));
@@ -204,9 +208,11 @@ const attemptsToSuccessMessageMap = computed(() => {
     case 3:
       return "Well done - third time's the charm!";
     case 4:
-      return "Nice job - you got there in the end!";
-    case 5:
+      return "Good effort - you've got decent ears!";
+    case maxAttempts.value:
       return "Phew - you made it to the last attempt!";
+    default:
+      "Nice job - you got there in the end!";
   }
 });
 
@@ -269,6 +275,13 @@ const scaleOfTheDayNiceName = computed(() => {
   return scaleConfig.selectedNote + " " + scaleConfig.selectedPattern.name;
 });
 
+const difficultyMap = ref({
+  'Beginner': {tempo: 100, guesses: 8},
+  'Intermediate': {tempo: 120, guesses: 6},
+  'Advanced': {tempo: 140, guesses: 4},
+  'Maestro': {tempo: 180, guesses: 3},
+})
+
 onMounted(async () => {
   try {
     scaleIsLoading.value = true;
@@ -320,6 +333,15 @@ watch(userAttemptCount, (newValue) => {
     guessResult.value = "Better luck next time";
   }
 });
-</script>
 
-<style scoped></style>
+watch(sotdDifficulty, (newValue) => {
+  tempo.value = difficultyMap.value[newValue].tempo;
+  maxAttempts.value = difficultyMap.value[newValue].guesses;
+  //if user has already succeeded or failed, reset guesses
+  if (userHasSucceeded.value || userHasFailed.value) {
+    userAttemptCount.value = 0;
+    guessResult.value = "";
+    guesses.value = [];
+  }
+}, {immediate: true});
+</script>
