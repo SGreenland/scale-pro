@@ -1,19 +1,23 @@
 import { prisma } from "../prisma";
 
-const rootNotes = [
-  "C3",
-  "C#3",
-  "D3",
-  "D#3",
-  "E3",
-  "F3",
-  "F#3",
-  "G3",
-  "G#3",
-  "A3",
-  "A#3",
-  "B3",
+const noteNames = [
+  "C",
+  "C#",
+  "D",
+  "D#",
+  "E",
+  "F",
+  "F#",
+  "G",
+  "G#",
+  "A",
+  "A#",
+  "B",
 ];
+const octaves = [1, 2, 3, 4, 5];
+const rootNotes = octaves.flatMap((octave) =>
+  noteNames.map((noteName) => `${noteName}${octave}`)
+);
 
 function seededRandom(seed: number): () => number {
   let value = seed >>> 0;
