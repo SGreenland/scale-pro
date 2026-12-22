@@ -337,11 +337,5 @@ watch(userAttemptCount, (newValue) => {
 watch(sotdDifficulty, (newValue) => {
   tempo.value = difficultyMap.value[newValue].tempo;
   maxAttempts.value = difficultyMap.value[newValue].guesses;
-  //if user has already succeeded or failed, reset guesses
-  if (userHasSucceeded.value || userHasFailed.value) {
-    userAttemptCount.value = 0;
-    guessResult.value = "";
-    guesses.value = [];
-  }
 }, {immediate: true});
 </script>
