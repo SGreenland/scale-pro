@@ -28,7 +28,7 @@
           Green means correct, amber means close, and red means incorrect.
         </p>
         <p class="mb-4">Difficulty can be adjusted in <router-link to="/settings?section=sotd-difficulty" class="underline">settings</router-link>. This affects the speed of playback and number of guesses allowed.</p>
-        <p class="mb-4"><span class="italic font-semibold">Tip: </span>'Hint' will reveal the intervals on the piano roll. You can click the individual notes to hear them.</p>
+        <p class="mb-4"><span class="italic font-semibold">Tip: </span>You can click the root note of previous guess to hear them. Clicking 'Hint' will reveal the intervals on the piano roll. You can click the individual notes to hear them.</p>
         <h3 class="font-semibold mb-2 border-b">Color key</h3>
         <div class="grid gap-2">
           <div class="grid grid-cols-[1fr_2fr]">
@@ -113,21 +113,33 @@
       class="grid gap-1 grid-cols-[1fr_2fr] lg:w-1/3 w-1/2 m-auto justify-center dark:text-black"
     >
       <span
-        class="p-1 rounded-lg truncate"
+        class="p-1 rounded-lg truncate cursor-pointer"
+        role="button"
+        tabindex="0"
+        :title="`Play ${guess.rootGuess}`"
+        @click="playRootGuess(guess.rootGuess, index)"
+        @keydown.enter="playRootGuess(guess.rootGuess, index)"
+        @keydown.space.prevent="playRootGuess(guess.rootGuess, index)"
         :class="{
           'bg-red-300': rootGuessIsWrong(guess.rootGuess),
           'bg-amber-300': rootGuessIsCorrectNoteButWrongOctave(guess.rootGuess),
           'bg-green-300': guess.rootGuess === scaleConfig.selectedNote,
-          'reveal-from-left': index === guesses.length - 1,
+          'reveal-from-left': index === revealedGuessIndex,
         }"
-        >{{ guess.rootGuess }}</span
       >
+        <span
+          class="inline-block"
+          :class="{ bounce: bouncingGuessIndex === index }"
+        >
+          {{ guess.rootGuess }}
+        </span>
+      </span>
       <span
         class="p-1 rounded-lg truncate"
         :class="{
           'bg-red-300': guess.scaleGuess !== scaleConfig.selectedPattern.name,
           'bg-green-300': guess.scaleGuess === scaleConfig.selectedPattern.name,
-          'reveal-from-right': index === guesses.length - 1,
+          'reveal-from-right': index === revealedGuessIndex,
         }"
         >{{ guess.scaleGuess }}</span
       >
@@ -199,6 +211,10 @@ const maxAttempts = ref(6);
 const userAttemptCount = useSessionStorage("userAttemptCount", 0);
 const guesses = useSessionStorage<Guess[]>("userGuesses", []);
 const isSharp = computed(() => scaleConfig.selectedNote.includes("#"));
+const revealedGuessIndex = ref<number | null>(
+  guesses.value.length ? guesses.value.length - 1 : null,
+);
+const bouncingGuessIndex = ref<number | null>(null);
 
 const attemptsToSuccessMessageMap = computed(() => {
   switch (userAttemptCount.value) {
@@ -224,6 +240,29 @@ const cannotSubmit = computed(
     rootNoteGuess.value === "" ||
     selectedPatternId.value === null,
 );
+
+async function playRootGuess(noteName: string, guessIndex: number) {
+  const note = notes.find((item) => item.name === noteName);
+  if (!note) {
+    console.error(`Could not find root guess note: ${noteName}`);
+    return;
+  }
+
+  try {
+    const audio = new Audio(note.audioSrc);
+    await audio.play();
+    bouncingGuessIndex.value = null;
+    await nextTick();
+    bouncingGuessIndex.value = guessIndex;
+    window.setTimeout(() => {
+      if (bouncingGuessIndex.value === guessIndex) {
+        bouncingGuessIndex.value = null;
+      }
+    }, 500);
+  } catch (error) {
+    console.error(`Could not play root guess: ${noteName}`, error);
+  }
+}
 
 const rootGuessIsWrong = (guess: string) => {
   if (isSharp.value) {
@@ -327,6 +366,7 @@ function guessScale() {
       (p) => p.id == selectedPatternId.value,
     )?.name,
   });
+  revealedGuessIndex.value = guesses.value.length - 1;
 }
 
 watch(userAttemptCount, (newValue) => {
