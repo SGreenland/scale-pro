@@ -42,8 +42,12 @@ async function main() {
     throw new Error("SOTD_YEAR must be a valid year");
   }
 
+  //exclude intervals
   const patterns = await prisma.notePattern.findMany({
     orderBy: { id: "asc" },
+    where: {
+      type: { not: "interval" },
+    },
   });
 
   if (!patterns.length) {
