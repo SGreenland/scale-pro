@@ -24,10 +24,11 @@
         <h2 class="text-xl font-semibold text-center mb-4">How to play</h2>
         <p class="mb-4">
           Listen to the scale, then choose the root note and pattern you think
-          it is. You have five attempts to find the exact scale or arpeggio.
+          it is. You have six attempts (default settings) to find the exact scale or arpeggio.
           Green means correct, amber means close, and red means incorrect.
         </p>
-        <p class="mb-4"><span class="italic font-semibold">Tip: </span>'Hint' will reveal the intervals on the piano roll.</p>
+        <p class="mb-4">Difficulty can be adjusted in <router-link to="/settings?section=sotd-difficulty" class="underline">settings</router-link>. This affects the speed of playback and number of guesses allowed.</p>
+        <p class="mb-4"><span class="italic font-semibold">Tip: </span>'Hint' will reveal the intervals on the piano roll. You can click the individual notes to hear them.</p>
         <h3 class="font-semibold mb-2 border-b">Color key</h3>
         <div class="grid gap-2">
           <div class="grid grid-cols-[1fr_2fr]">
@@ -134,7 +135,7 @@
     <p>
       {{
         !userAttemptCount
-          ? `You have ${maxAttempts} attempts to guess the Scale/Interval/Arpeggio - Hit play to listen!`
+          ? `You have ${maxAttempts} attempts to guess the Scale or Arpeggio - Hit play to listen!`
           : `You have ${maxAttempts - userAttemptCount} attempt(s) left!`
       }}
     </p>
